@@ -1,0 +1,221 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+    USER
+    ADMIN
+}
+
+enum NewsCategory {
+    UPCOMING_EVENT
+    MARRIAGE
+    CHURCH_COURSE
+    TESTIMONIAL
+    YOUTH_ARTICLE
+}
+
+enum MessageType {
+    TEXT
+    FILE
+    VOICE
+}
+
+enum FeedbackType {
+    QUESTION
+    SUGGESTION
+    COMPLAINT
+}
+
+enum NotificationType {
+    MESSAGE
+    EVENT_REMINDER
+    EVENT_UPDATE
+}
+
+model User {
+    id                 String   @id @default(uuid())
+    email              String   @unique
+    emailVerifiedAt    DateTime?
+    passwordHash       String
+    name               String
+    age                Int?
+    photoUrl           String?
+    interests          Json     @default("[]")
+    servicesProvided   Json     @default("[]")
+    role               UserRole @default(USER)
+    createdAt          DateTime @default(now())
+    updatedAt          DateTime @updatedAt
+
+    registrations       EventRegistration[]
+    eventComments       EventComment[]
+    feedbackSubmissions Feedback[]
+    sentMessages        Message[]           @relation("MessageSender")
+    chatMemberships     ChatRoomMember[]
+    notifications       Notification[]
+    newsItems           News[]              @relation("NewsAuthor")
+    councilMembership   CouncilMember?
+    youthLeaderFor      ChurchProfile?      @relation("YouthLeader")
+    passwordResetTokens PasswordResetToken[]
+    emailVerificationTokens EmailVerificationToken[]
+}
+
+model PasswordResetToken {
+    id        String   @id @default(uuid())
+    userId    String
+    tokenHash String
+    expiresAt DateTime
+    createdAt DateTime @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([tokenHash])
+}
+
+model EmailVerificationToken {
+    id        String   @id @default(uuid())
+    userId    String
+    tokenHash String
+    expiresAt DateTime
+    createdAt DateTime @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([tokenHash])
+}
+
+model Event {
+    id          String    @id @default(uuid())
+    title       String
+    description String
+    startsAt    DateTime
+    endsAt      DateTime?
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    registrations EventRegistration[]
+    comments      EventComment[]
+}
+
+model EventRegistration {
+    id           String   @id @default(uuid())
+    userId       String
+    eventId      String
+    registeredAt DateTime @default(now())
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, eventId])
+}
+
+model EventComment {
+    id        String   @id @default(uuid())
+    userId    String
+    eventId   String
+    content   String
+    createdAt DateTime @default(now())
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model News {
+    id          String       @id @default(uuid())
+    title       String
+    content     String
+    category    NewsCategory
+    authorId    String?
+    publishedAt DateTime     @default(now())
+    createdAt   DateTime     @default(now())
+    updatedAt   DateTime     @updatedAt
+
+    author User? @relation("NewsAuthor", fields: [authorId], references: [id])
+}
+
+model Feedback {
+    id        String       @id @default(uuid())
+    userId    String
+    type      FeedbackType
+    content   String
+    createdAt DateTime     @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ChatRoom {
+    id        String   @id @default(uuid())
+    name      String?
+    isGroup   Boolean  @default(false)
+    dmKey     String?  @unique
+    createdAt DateTime @default(now())
+
+    members  ChatRoomMember[]
+    messages Message[]
+}
+
+model ChatRoomMember {
+    id       String   @id @default(uuid())
+    roomId   String
+    userId   String
+    joinedAt DateTime @default(now())
+
+    room ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([roomId, userId])
+}
+
+model Message {
+    id        String      @id @default(uuid())
+    roomId    String
+    senderId  String
+    content   String?
+    fileUrl   String?
+    type      MessageType @default(TEXT)
+    createdAt DateTime    @default(now())
+
+    room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    sender User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+    id        String           @id @default(uuid())
+    userId    String
+    type      NotificationType
+    title     String
+    body      String
+    metadata  Json             @default("{}")
+    read      Boolean          @default(false)
+    createdAt DateTime         @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ChurchProfile {
+    id                String   @id @default(uuid())
+    description       String
+    phone             String
+    email             String
+    latitude          Float
+    longitude         Float
+    youthLeaderUserId String?  @unique
+    updatedAt         DateTime @updatedAt
+
+    youthLeader User? @relation("YouthLeader", fields: [youthLeaderUserId], references: [id])
+}
+
+model CouncilMember {
+    id        String @id @default(uuid())
+    userId    String @unique
+    sortOrder Int    @default(0)
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

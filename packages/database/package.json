@@ -1,0 +1,21 @@
+{
+    "name": "@vernatun/database",
+    "version": "0.0.1",
+    "private": true,
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "scripts": {
+        "generate": "prisma generate",
+        "migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
+        "db:push": "dotenv -e ../../.env -- prisma db push",
+        "build": "prisma generate && tsc"
+    },
+    "dependencies": {
+        "@prisma/client": "^6.1.0"
+    },
+    "devDependencies": {
+        "dotenv-cli": "^8.0.0",
+        "prisma": "^6.1.0",
+        "typescript": "^5.7.2"
+    }
+}

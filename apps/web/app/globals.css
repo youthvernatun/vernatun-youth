@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    color-scheme: dark;
+}
+
+@layer base {
+    html {
+        @apply overflow-x-hidden;
+    }
+
+    body {
+        @apply min-h-screen overflow-x-hidden bg-brand-navy font-sans text-brand-cream antialiased;
+    }
+}
+
+/* Subtle texture (grunge-adjacent) without heavy assets */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer components {
+    .layout-main {
+        @apply relative z-10 mx-auto w-full max-w-5xl px-4 py-10 md:px-6 md:py-12;
+    }
+
+    .card-brand {
+        @apply rounded-2xl border border-brand-border bg-brand-surface/90 p-6 shadow-brand backdrop-blur-sm md:p-8;
+    }
+
+    .input-brand {
+        @apply mt-2 w-full rounded-xl border border-brand-border bg-brand-elevated px-4 py-3 text-brand-cream placeholder:text-brand-muted/70 outline-none transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30;
+    }
+
+    .select-brand {
+        @apply mt-2 w-full rounded-xl border border-brand-border bg-brand-elevated px-4 py-3 text-brand-cream outline-none transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30;
+    }
+
+    .textarea-brand {
+        @apply mt-2 w-full rounded-xl border border-brand-border bg-brand-elevated px-4 py-3 text-brand-cream placeholder:text-brand-muted/70 outline-none transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/30;
+    }
+
+    .label-brand {
+        @apply block text-sm font-semibold uppercase tracking-wide text-brand-muted;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center rounded-xl bg-brand-orange px-6 py-3 text-center text-sm font-bold uppercase tracking-wide text-brand-navy shadow-glow transition hover:bg-brand-orange-hover focus:outline-none focus:ring-2 focus:ring-brand-orange focus:ring-offset-2 focus:ring-offset-brand-navy disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center rounded-xl border-2 border-brand-orange/60 bg-transparent px-6 py-3 text-sm font-bold uppercase tracking-wide text-brand-orange transition hover:border-brand-orange hover:bg-brand-orange/10;
+    }
+
+    .btn-ghost {
+        @apply rounded-lg border border-brand-border px-3 py-2 text-sm font-semibold text-brand-cream transition hover:border-brand-orange/50 hover:text-brand-orange;
+    }
+
+    .heading-page {
+        @apply text-3xl font-extrabold uppercase tracking-tight text-white md:text-4xl;
+    }
+
+    .heading-section {
+        @apply text-lg font-bold uppercase tracking-wide text-brand-orange;
+    }
+
+    .link-brand {
+        @apply font-semibold text-brand-orange underline decoration-brand-orange/40 underline-offset-4 transition hover:decoration-brand-orange;
+    }
+
+    .prose-brand {
+        @apply text-brand-cream/90 leading-relaxed;
+    }
+}
